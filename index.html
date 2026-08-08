@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MindWell — Your Personal Wellness Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #252535;
+    --accent: #c8ff00;
+    --accent2: #ff4d6d;
+    --text: #f0f0f8;
+    --muted: #7070a0;
+    --radius: 14px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,255,0,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,255,0,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 8px 20px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .logo span { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 10vw, 88px);
+    line-height: 0.95;
+    letter-spacing: 0.02em;
+    color: var(--text);
+  }
+
+  h1 em {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 16px;
+    margin-top: 14px;
+    font-weight: 300;
+  }
+
+  /* Form card */
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  input, select, textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,255,0,0.1);
+  }
+
+  select option { background: var(--surface); }
+
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Goal pills */
+  .goal-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+    color: var(--muted);
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 600; }
+
+  /* CTA button */
+  .btn-generate {
+    width: 100%;
+    margin-top: 28px;
+    padding: 18px;
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: var(--radius);
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-generate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  }
+
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(200,255,0,0.3); }
+  .btn-generate:active { transform: translateY(0); }
+  .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Loading */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .loading.show { display: block; }
+
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  .loading-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .loading-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* Results */
+  .results {
+    display: none;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .results.show { display: block; }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+
+  .results-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    letter-spacing: 0.05em;
+  }
+
+  .badge {
+    background: rgba(200,255,0,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(200,255,0,0.25);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .result-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+
+  .tab.active { background: var(--accent); color: #000; font-weight: 600; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .plan-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    line-height: 1.75;
+    font-size: 15px;
+  }
+
+  .plan-content h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 12px;
+    margin-top: 24px;
+  }
+
+  .plan-content h2:first-child { margin-top: 0; }
+
+  .plan-content h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 8px;
+    margin-top: 18px;
+  }
+
+  .plan-content ul { padding-left: 20px; }
+  .plan-content li { margin-bottom: 6px; color: var(--text); }
+  .plan-content strong { color: var(--accent); font-weight: 600; }
+  .plan-content p { margin-bottom: 10px; }
+
+  .plan-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+
+  .plan-content th {
+    background: var(--surface);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-content td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .plan-content tr:last-child td { border-bottom: none; }
+
+  .btn-reset {
+    margin-top: 28px;
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-reset:hover { border-color: var(--accent2); color: var(--accent2); }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Error */
+  .error-box {
+    background: rgba(255,77,109,0.1);
+    border: 1px solid rgba(255,77,109,0.3);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    color: var(--accent2);
+    font-size: 14px;
+    margin-top: 16px;
+    display: none;
+  }
+  .error-box.show { display: block; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="logo"><span></span> Personalised Wellness Coach</div>
+    <h1>MIND<em>WELL</em></h1>
+    <p class="tagline">Your goals. Your body. Your personalised plan — generated in seconds.</p>
+  </header>
+
+  <!-- Form -->
+  <div class="form-card" id="formSection">
+    <div class="form-grid">
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="age" placeholder="e.g. 25" min="13" max="99" />
+      </div>
+      <div class="field">
+        <label>Gender</label>
+        <select id="gender">
+          <option value="">Select...</option>
+          <option>Male</option>
+          <option>Female</option>
+          <option>Non-binary / Prefer not to say</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Weight (kg)</label>
+        <input type="number" id="weight" placeholder="e.g. 72" min="30" max="300" />
+      </div>
+      <div class="field">
+        <label>Height (cm)</label>
+        <input type="number" id="height" placeholder="e.g. 175" min="100" max="250" />
+      </div>
+      <div class="field full">
+        <label>Activity Level</label>
+        <select id="activity">
+          <option value="">Select...</option>
+          <option>Sedentary (desk job, little exercise)</option>
+          <option>Lightly active (1–3 days/week)</option>
+          <option>Moderately active (3–5 days/week)</option>
+          <option>Very active (6–7 days/week)</option>
+          <option>Athlete / Intense daily training</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Your Primary Goal</label>
+        <div class="goal-pills" id="goalPills">
+          <div class="pill" data-goal="Lose weight & burn fat">🔥 Lose Fat</div>
+          <div class="pill" data-goal="Build muscle & strength">💪 Build Muscle</div>
+          <div class="pill" data-goal="Improve endurance & stamina">🏃 Endurance</div>
+          <div class="pill" data-goal="Maintain weight & stay healthy">⚖️ Maintain</div>
+          <div class="pill" data-goal="Improve flexibility & mobility">🧘 Flexibility</div>
+          <div class="pill" data-goal="Athletic performance">🏅 Performance</div>
+        </div>
+      </div>
+      <div class="field full">
+        <label>Dietary Preference (optional)</label>
+        <select id="diet">
+          <option value="">No preference</option>
+          <option>Vegetarian</option>
+          <option>Vegan</option>
+          <option>Keto / Low-carb</option>
+          <option>High protein</option>
+          <option>Mediterranean</option>
+          <option>Gluten-free</option>
+          <option>Halal</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Any injuries / health notes? (optional)</label>
+        <textarea id="notes" placeholder="e.g. bad knees, lower back pain, diabetes..."></textarea>
+      </div>
+    </div>
+    <div class="error-box" id="errorBox"></div>
+    <button class="btn-generate" id="generateBtn" onclick="generatePlan()">⚡ Generate My Plan</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loadingSection">
+    <div class="spinner"></div>
+    <div class="loading-text">Building Your Plan...</div>
+    <div class="loading-sub">Analysing your profile — hang tight 💪</div>
+  </div>
+
+  <!-- Results -->
+  <div class="results" id="resultsSection">
+    <div class="results-header">
+      <div class="results-title">Your MindWell Plan</div>
+      <div class="badge">Personalised</div>
+    </div>
+    <div class="result-tabs">
+      <div class="tab active" onclick="switchTab('workout')">🏋️ Workout</div>
+      <div class="tab" onclick="switchTab('meal')">🥗 Meal Plan</div>
+      <div class="tab" onclick="switchTab('tips')">💡 Pro Tips</div>
+    </div>
+    <div class="tab-panel active" id="tab-workout">
+      <div class="plan-content" id="workoutContent"></div>
+    </div>
+    <div class="tab-panel" id="tab-meal">
+      <div class="plan-content" id="mealContent"></div>
+    </div>
+    <div class="tab-panel" id="tab-tips">
+      <div class="plan-content" id="tipsContent"></div>
+    </div>
+    <button class="btn-reset" onclick="resetForm()">← Start Over / Edit My Profile</button>
+  </div>
+</div>
+
+<script>
+  let selectedGoal = '';
+
+  // Goal pill selection
+  document.querySelectorAll('.pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      selectedGoal = pill.dataset.goal;
+    });
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('show');
+  }
+
+  function resetForm() {
+    document.getElementById('formSection').style.display = '';
+    document.getElementById('resultsSection').classList.remove('show');
+    document.getElementById('generateBtn').disabled = false;
+    hideError();
+    // Reset tabs
+    document.querySelectorAll('.tab')[0].click();
+  }
+
+  function markdownToHtml(text) {
+    // Convert basic markdown to HTML
+    return text
+      .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^\- (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>.*<\/li>)/gs, match => '<ul>' + match + '</ul>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/^(?!<[hul])/gm, '')
+      .trim();
+  }
+
+  async function generatePlan() {
+    hideError();
+
+    const age = document.getElementById('age').value;
+    const gender = document.getElementById('gender').value;
+    const weight = document.getElementById('weight').value;
+    const height = document.getElementById('height').value;
+    const activity = document.getElementById('activity').value;
+    const diet = document.getElementById('diet').value;
+    const notes = document.getElementById('notes').value;
+
+    if (!age || !gender || !weight || !height || !activity || !selectedGoal) {
+      showError('Please fill in all required fields and select a goal before generating your plan.');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('loadingSection').classList.add('show');
+
+    const bmi = (weight / ((height / 100) ** 2)).toFixed(1);
+    const profile = { age, gender, weight, height, bmi, activity, goal: selectedGoal, diet, notes };
+
+    // Small artificial delay so the loading state feels real
+    await new Promise(resolve => setTimeout(resolve, 700));
+
+    try {
+      const workoutText = buildWorkoutPlan(profile);
+      const mealText = buildMealPlan(profile);
+      const tipsText = buildTips(profile);
+
+      document.getElementById('workoutContent').innerHTML = renderMarkdown(workoutText);
+      document.getElementById('mealContent').innerHTML = renderMarkdown(mealText);
+      document.getElementById('tipsContent').innerHTML = renderMarkdown(tipsText);
+
+      document.getElementById('loadingSection').classList.remove('show');
+      document.getElementById('resultsSection').classList.add('show');
+
+    } catch (err) {
+      document.getElementById('loadingSection').classList.remove('show');
+      document.getElementById('formSection').style.display = '';
+      btn.disabled = false;
+      showError('⚠️ Something went wrong building your plan. Please try again. (' + err.message + ')');
+    }
+  }
+
+  // =============================================
+  // LOCAL PLAN ENGINE (rule-based, no external calls)
+  // =============================================
+
+  // Weekly workout split per goal
+  const WORKOUT_SPLITS = {
+    'Lose weight & burn fat': [
+      { day: 'Day 1', focus: 'Full-Body Strength + HIIT', items: ['Squats — 4x12', 'Push-ups — 4x10-15', 'Bent-over rows — 4x12', '10 min HIIT finisher (30s on/30s off)'] },
+      { day: 'Day 2', focus: 'Cardio', items: ['30-40 min brisk walk, jog, or cycling at moderate pace', '10 min core circuit (plank, bicycle crunches, leg raises)'] },
+      { day: 'Day 3', focus: 'Upper Body + Core', items: ['Dumbbell shoulder press — 3x12', 'Lat pulldown or rows — 3x12', 'Plank — 3x45s', 'Russian twists — 3x20'] },
+      { day: 'Day 4', focus: 'Active Recovery', items: ['Light walk or yoga, 20-30 min', 'Stretching / foam rolling'] },
+      { day: 'Day 5', focus: 'Lower Body + HIIT', items: ['Lunges — 4x12/leg', 'Romanian deadlifts — 4x12', 'Glute bridges — 3x15', '10 min HIIT finisher'] },
+      { day: 'Day 6', focus: 'Cardio + Core', items: ['30 min steady-state cardio', 'Core circuit: mountain climbers, sit-ups, side planks'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest or gentle stretching', 'Prioritise sleep and hydration'] },
+    ],
+    'Build muscle & strength': [
+      { day: 'Day 1', focus: 'Push (Chest, Shoulders, Triceps)', items: ['Bench press — 4x8', 'Overhead press — 4x8', 'Incline dumbbell press — 3x10', 'Tricep dips — 3x12'] },
+      { day: 'Day 2', focus: 'Pull (Back, Biceps)', items: ['Deadlifts — 4x6', 'Pull-ups / lat pulldown — 4x8', 'Barbell rows — 3x10', 'Bicep curls — 3x12'] },
+      { day: 'Day 3', focus: 'Legs', items: ['Squats — 4x8', 'Leg press — 3x10', 'Romanian deadlifts — 3x10', 'Calf raises — 4x15'] },
+      { day: 'Day 4', focus: 'Rest / Active Recovery', items: ['Light walk, mobility work, stretching'] },
+      { day: 'Day 5', focus: 'Push (heavier)', items: ['Bench press — 5x5', 'Overhead press — 4x6', 'Lateral raises — 3x15'] },
+      { day: 'Day 6', focus: 'Pull (heavier)', items: ['Deadlifts — 5x5', 'Rows — 4x8', 'Face pulls — 3x15'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest, focus on protein intake and sleep for recovery'] },
+    ],
+    'Improve endurance & stamina': [
+      { day: 'Day 1', focus: 'Easy Run/Cycle', items: ['30-40 min at conversational pace'] },
+      { day: 'Day 2', focus: 'Interval Training', items: ['6-8 x 400m intervals at hard pace with 90s rest', 'Warm-up and cool-down jog'] },
+      { day: 'Day 3', focus: 'Cross-Training + Core', items: ['30 min swimming, rowing, or cycling', 'Core circuit'] },
+      { day: 'Day 4', focus: 'Rest / Active Recovery', items: ['Light stretching, yoga, or walk'] },
+      { day: 'Day 5', focus: 'Tempo Run/Ride', items: ['20 min at a challenging but sustainable pace'] },
+      { day: 'Day 6', focus: 'Long Steady Session', items: ['45-60 min at easy, steady pace — builds aerobic base'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest and stretching'] },
+    ],
+    'Maintain weight & stay healthy': [
+      { day: 'Day 1', focus: 'Full-Body Strength', items: ['Squats — 3x12', 'Push-ups — 3x12', 'Rows — 3x12', 'Plank — 3x30s'] },
+      { day: 'Day 2', focus: 'Cardio', items: ['20-30 min walk, cycle, or swim'] },
+      { day: 'Day 3', focus: 'Rest / Mobility', items: ['Stretching, light yoga'] },
+      { day: 'Day 4', focus: 'Full-Body Strength', items: ['Lunges — 3x12', 'Dumbbell press — 3x12', 'Lat pulldown — 3x12'] },
+      { day: 'Day 5', focus: 'Cardio + Core', items: ['20-30 min cardio', 'Core circuit'] },
+      { day: 'Day 6', focus: 'Active Hobby', items: ['Sport, hike, dance, or any activity you enjoy'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest, focus on sleep and hydration'] },
+    ],
+    'Improve flexibility & mobility': [
+      { day: 'Day 1', focus: 'Full-Body Mobility Flow', items: ['20-30 min yoga flow (sun salutations, hip openers)'] },
+      { day: 'Day 2', focus: 'Dynamic Stretching + Light Cardio', items: ['15 min dynamic stretch routine', '20 min easy walk'] },
+      { day: 'Day 3', focus: 'Deep Stretch + Foam Rolling', items: ['30 min static stretching, hold each pose 30-60s', 'Foam roll major muscle groups'] },
+      { day: 'Day 4', focus: 'Yoga / Pilates', items: ['30-45 min beginner-to-intermediate class'] },
+      { day: 'Day 5', focus: 'Mobility Drills', items: ['Hip circles, shoulder dislocates, cat-cow, world\'s greatest stretch'] },
+      { day: 'Day 6', focus: 'Active Recovery', items: ['Light walk + gentle stretch'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest or restorative yoga'] },
+    ],
+    'Athletic performance': [
+      { day: 'Day 1', focus: 'Strength — Lower Body Power', items: ['Squats — 4x6', 'Box jumps — 4x6', 'Romanian deadlifts — 3x8'] },
+      { day: 'Day 2', focus: 'Speed & Agility', items: ['Sprint intervals — 8x50m', 'Ladder/cone agility drills'] },
+      { day: 'Day 3', focus: 'Sport-Specific Skill Work', items: ['Technical drills for your sport, 45-60 min'] },
+      { day: 'Day 4', focus: 'Recovery', items: ['Mobility work, light swim or walk'] },
+      { day: 'Day 5', focus: 'Strength — Upper Body Power', items: ['Bench press — 4x6', 'Pull-ups — 4x6', 'Medicine ball throws — 3x8'] },
+      { day: 'Day 6', focus: 'Conditioning', items: ['20-25 min high-intensity conditioning circuit'] },
+      { day: 'Day 7', focus: 'Rest', items: ['Full rest, prioritise sleep for adaptation'] },
+    ],
+  };
+
+  const ACTIVITY_NOTES = {
+    'Sedentary (desk job, little exercise)': 'Since you\'re starting from a lower activity baseline, ease in with lighter loads and shorter cardio sessions the first 2 weeks, then build up.',
+    'Lightly active (1–3 days/week)': 'Your current activity level supports the plan below at moderate intensity — focus on consistency over intensity for the first few weeks.',
+    'Moderately active (3–5 days/week)': 'You\'re well-conditioned for this plan as written — push intensity where the plan calls for it.',
+    'Very active (6–7 days/week)': 'Given your high activity level, make sure to actually take the rest day seriously — recovery is where the adaptation happens.',
+    'Athlete / Intense daily training': 'You may need higher volume/intensity than a general plan provides — treat this as a baseline and layer in your sport-specific training on top.',
+  };
+
+  function safetyNote(notes) {
+    if (!notes) return '';
+    const n = notes.toLowerCase();
+    const flags = [];
+    if (n.includes('knee')) flags.push('Swap high-impact moves (jumps, lunges) for low-impact alternatives (leg press, step-ups) given your knee note.');
+    if (n.includes('back')) flags.push('Avoid heavy spinal loading (deadlifts, back squats) without proper form check given your back note — consider machine-based alternatives.');
+    if (n.includes('shoulder')) flags.push('Be cautious with overhead pressing movements given your shoulder note — reduce range of motion or weight as needed.');
+    if (n.includes('diabet')) flags.push('Monitor blood sugar around workouts, especially with fasted cardio or longer sessions.');
+    if (n.includes('heart') || n.includes('cardiac') || n.includes('pressure')) flags.push('Please get clearance from a doctor before starting any new intense exercise routine.');
+    if (!flags.length) return `\n> ⚠️ **Health note on file:** "${notes}" — please consult a professional if any exercise causes discomfort.`;
+    return '\n> ⚠️ **Health considerations:**\n' + flags.map(f => `> - ${f}`).join('\n');
+  }
+
+  function buildWorkoutPlan(p) {
+    const split = WORKOUT_SPLITS[p.goal] || WORKOUT_SPLITS['Maintain weight & stay healthy'];
+    const days = split.map(d => `### ${d.day} — ${d.focus}\n` + d.items.map(i => `- ${i}`).join('\n')).join('\n\n');
+    const activityNote = ACTIVITY_NOTES[p.activity] || '';
+
+    return `## Your 7-Day Workout Plan
+**Goal:** ${p.goal} · **BMI:** ${p.bmi} · **Activity level:** ${p.activity}
+
+${activityNote}
+${safetyNote(p.notes)}
+
+### Warm-Up (every session, 5-8 min)
+- Light cardio (jogging in place, jumping jacks) — 3 min
+- Dynamic stretches: arm circles, leg swings, hip openers — 3-5 min
+
+${days}
+
+### Cool-Down (every session, 5 min)
+- Static stretching for muscles worked
+- 5-10 deep breaths to bring heart rate down
+
+### Progression Tip
+Every 2 weeks, increase either the weight (by 2.5-5%), the reps, or one extra set on your main lifts. If a session starts feeling easy, that's your cue to progress — don't stay at the same numbers for more than 3-4 weeks.`;
+  }
+
+  const MEAL_TEMPLATES = {
+    'Vegetarian': { breakfast: 'Greek yogurt with oats, berries, and a spoon of peanut butter', lunch: 'Paneer/tofu stir-fry with brown rice and mixed vegetables', dinner: 'Lentil dal, quinoa, and steamed greens', snacks: ['A handful of almonds + an apple', 'Roasted chickpeas'] },
+    'Vegan': { breakfast: 'Overnight oats with almond milk, chia seeds, and banana', lunch: 'Chickpea and quinoa bowl with tahini dressing', dinner: 'Tofu stir-fry with brown rice and broccoli', snacks: ['Hummus with carrot sticks', 'Mixed nuts and a piece of fruit'] },
+    'Keto / Low-carb': { breakfast: 'Scrambled eggs with avocado and spinach', lunch: 'Grilled chicken salad with olive oil dressing, no croutons', dinner: 'Baked salmon with roasted low-carb vegetables (broccoli, zucchini)', snacks: ['Cheese cubes', 'A small handful of macadamia nuts'] },
+    'High protein': { breakfast: 'Egg white omelette with veggies + a protein shake', lunch: 'Grilled chicken breast, brown rice, and steamed vegetables', dinner: 'Lean beef or fish with sweet potato and greens', snacks: ['Cottage cheese', 'Protein shake with a banana'] },
+    'Mediterranean': { breakfast: 'Whole-grain toast with olive oil, tomato, and feta', lunch: 'Grilled fish with a Greek salad (olives, cucumber, feta, olive oil)', dinner: 'Grilled chicken or chickpeas with roasted vegetables and hummus', snacks: ['Handful of walnuts', 'Fresh fruit'] },
+    'Gluten-free': { breakfast: 'Rice cakes with almond butter and banana, or GF oats', lunch: 'Grilled chicken or tofu with quinoa and vegetables', dinner: 'Baked fish with roasted potatoes and greens', snacks: ['Rice crackers with guacamole', 'Fresh fruit'] },
+    'Halal': { breakfast: 'Eggs with whole-grain toast and avocado', lunch: 'Grilled halal chicken with rice and salad', dinner: 'Halal beef or fish stir-fry with vegetables and rice', snacks: ['Yogurt with honey', 'Mixed nuts'] },
+  };
+  const DEFAULT_MEALS = { breakfast: 'Oats with fruit, nuts, and a source of protein (eggs, yogurt, or a shake)', lunch: 'Lean protein (chicken, fish, beans) with rice or whole grains and vegetables', dinner: 'Protein source with roasted vegetables and a whole-grain or starchy side', snacks: ['A piece of fruit with a handful of nuts', 'Yogurt or a protein shake'] };
+
+  const GOAL_CALORIE_NOTE = {
+    'Lose weight & burn fat': 'Aim for a moderate calorie deficit (roughly 300-500 kcal/day below maintenance) — enough to lose fat steadily without losing muscle or energy.',
+    'Build muscle & strength': 'Aim for a slight calorie surplus (roughly 200-400 kcal/day above maintenance) with 1.6-2.2g protein per kg bodyweight to support muscle growth.',
+    'Improve endurance & stamina': 'Eat at maintenance calories with a higher carbohydrate focus to fuel longer training sessions and aid recovery.',
+    'Maintain weight & stay healthy': 'Eat at roughly maintenance calories, focusing on whole foods, consistent meal timing, and balanced macros.',
+    'Improve flexibility & mobility': 'Eat at maintenance calories with an emphasis on anti-inflammatory foods (leafy greens, berries, omega-3s) to support joint and tissue recovery.',
+    'Athletic performance': 'Eat at maintenance-to-slight-surplus calories, with carbohydrate timing around training sessions to maximise performance and recovery.',
+  };
+
+  function buildMealPlan(p) {
+    const meals = MEAL_TEMPLATES[p.diet] || DEFAULT_MEALS;
+    const calorieNote = GOAL_CALORIE_NOTE[p.goal] || GOAL_CALORIE_NOTE['Maintain weight & stay healthy'];
+
+    return `## Sample 1-Day Meal Plan
+**Dietary preference:** ${p.diet || 'No specific preference'}
+
+${calorieNote}
+
+### Breakfast
+${meals.breakfast}
+
+### Lunch
+${meals.lunch}
+
+### Dinner
+${meals.dinner}
+
+### Snacks (2x per day)
+${meals.snacks.map(s => `- ${s}`).join('\n')}
+
+### Weekly Meal Prep Tips
+- Cook a big batch of your protein (chicken, tofu, beans) and a grain (rice, quinoa) at the start of the week
+- Pre-chop vegetables so healthy meals take minutes, not an hour
+- Keep 2-3 easy "backup" meals ready for busy days so you don't default to takeout
+
+### Foods to Prioritise
+- Whole, minimally processed foods: vegetables, fruits, lean proteins, whole grains
+- Adequate water intake — aim for roughly 30-35ml per kg of bodyweight daily
+
+### Foods to Limit
+- Sugary drinks and highly processed snacks
+- Excess alcohol, which slows recovery and adds empty calories`;
+  }
+
+  const GOAL_MISTAKES = {
+    'Lose weight & burn fat': ['Cutting calories too aggressively, which tanks energy and muscle mass', 'Doing only cardio and skipping strength training, which slows metabolism over time', 'Expecting linear progress — weight fluctuates day to day, judge by weekly/monthly trends'],
+    'Build muscle & strength': ['Not eating enough protein or overall calories to support growth', 'Chasing heavier weight over good form, increasing injury risk', 'Program-hopping every 2 weeks instead of sticking with a plan long enough to see results'],
+    'Improve endurance & stamina': ['Always training at the same moderate pace instead of mixing easy and hard days', 'Ignoring strength training, which actually improves running/cycling economy', 'Not fueling properly before long sessions'],
+    'Maintain weight & stay healthy': ['Being inconsistent — a few good weeks followed by weeks off', 'Focusing only on the scale instead of energy, strength, and how clothes fit', 'Neglecting strength training as you age, which is key for long-term health'],
+    'Improve flexibility & mobility': ['Bouncing/forcing stretches instead of easing in gradually, which can cause injury', 'Only stretching when already tight instead of doing it consistently', 'Skipping strength work — mobility and strength work best together'],
+    'Athletic performance': ['Neglecting recovery in favour of always training harder', 'Ignoring sport-specific skill work in favour of only gym training', 'Not periodizing training — going 100% intensity every session leads to burnout'],
+  };
+
+  function buildTips(p) {
+    const mistakes = GOAL_MISTAKES[p.goal] || GOAL_MISTAKES['Maintain weight & stay healthy'];
+    const bmiNum = parseFloat(p.bmi);
+    let bmiLine = '';
+    if (bmiNum < 18.5) bmiLine = 'Your BMI suggests you\'re in the underweight range — pair training with adequate calories to support recovery and, if a muscle/strength goal, growth.';
+    else if (bmiNum < 25) bmiLine = 'Your BMI is in the typical healthy range — focus on performance and how you feel, not just the number on the scale.';
+    else if (bmiNum < 30) bmiLine = 'Your BMI is in the overweight range — steady, sustainable habits will serve you better than crash approaches.';
+    else bmiLine = 'Your BMI is in the higher range — consider checking in with a doctor before starting an intense new program, and focus on consistency over intensity early on.';
+
+    return `## Recovery & Lifestyle Tips
+
+### Sleep & Recovery
+- Aim for 7-9 hours of sleep — this is when most muscle repair and hormone regulation happens
+- Take at least 1-2 full rest days per week, and don't skip the warm-up/cool-down
+
+### BMI Context
+BMI: **${p.bmi}**. ${bmiLine}
+*(BMI is a rough screening tool, not a full picture of health — body composition, fitness level, and how you feel matter too.)*
+
+### Mindset & Motivation
+- Focus on process goals (workouts completed, meals prepped) rather than only outcome goals (weight, PRs) — process goals are more consistently in your control
+- Progress isn't linear — expect plateaus, and treat them as normal, not failure
+
+### Tracking Progress
+- Take a photo and 3 body measurements (waist, chest, hips) every 2 weeks — more reliable than daily weight
+- Log your workouts (weights/reps or pace/distance) so you can see objective progress over time
+
+### 3 Common Mistakes to Avoid
+${mistakes.map(m => `- ${m}`).join('\n')}
+
+### Supplements (optional, not required)
+- A multivitamin and omega-3s can help fill nutritional gaps
+- Creatine monohydrate (3-5g/day) is well-researched for strength and muscle goals
+- Supplements support a good diet — they don't replace one`;
+  }
+
+  function renderMarkdown(text) {
+    if (!text) return '<p>Plan section not available.</p>';
+    return text
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/^#{3} (.+)$/gm, '<h3>$1</h3>')
+      .replace(/^#{2} (.+)$/gm, '<h2>$1</h2>')
+      .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+      .replace(/^\d+\. (.+)$/gm, '<li>$1</li>')
+      .replace(/(<li>[\s\S]*?<\/li>)(\n<li>[\s\S]*?<\/li>)*/g, m => '<ul>' + m + '</ul>')
+      .replace(/\n{2,}/g, '</p><p>')
+      .replace(/^(?!<[hul\/])/gm, s => s ? '' : '')
+      .replace(/(<\/ul>|<\/h[23]>)\s*(<p>)/g, '$1$2')
+      .trim();
+  }
+</script>
+</body>
+</html>
